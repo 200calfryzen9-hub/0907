@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CalfNote - いい牛つくろう牧場</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css"> <!-- CSSファイルをcssディレクトリから読み込む -->
+</head>
+<body>
+
+    <header>
+        <h1><i class="fa-solid fa-cow"></i> CalfNote</h1>
+    </header>
+
+    <main>
+        <!-- Page: Dashboard (いい牛つくろう) -->
+        <div id="page-dashboard" class="page active">
+            <div class="card">
+                <div class="card-header">サマリー</div>
+                <div id="summary-content"></div>
+            </div>
+            <div class="card">
+                <div class="card-header">ToDoリスト</div>
+                <ul id="todo-list" class="list-group"></ul>
+            </div>
+            <div class="card">
+                <div class="card-header">牧場イベント</div>
+                <div id="events-list"></div>
+                <hr>
+                <form id="add-event-form">
+                    <div class="form-group">
+                        <label for="event-date">日付</label>
+                        <input type="date" id="event-date" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="event-content">内容</label>
+                        <input type="text" id="event-content" class="form-control" placeholder="例：種付け予定" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">イベント追加</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Page: Cow List -->
+        <div id="page-cow-list" class="page">
+            <div class="form-group">
+                <input type="text" id="search-cow" class="form-control" placeholder="名前 or 個体識別番号(下5桁も可)で検索...">
+            </div>
+            <div class="tabs" id="cow-list-tabs">
+                <button class="tab-item active" data-category="calves">子牛</button>
+                <button class="tab-item" data-category="breeding">育成牛</button>
+                <button class="tab-item" data-category="shipped">販売した牛</button>
+            </div>
+            <div id="cow-list-content"></div>
+            <div id="shipped-cow-search-area" class="d-none card">
+                <div class="card-header">出荷済み牛の検索</div>
+                 <form id="search-shipped-form">
+                    <div class="form-group">
+                        <label for="search-shipped-child-id">子牛の個体識別番号(10桁 or 下5桁)</label>
+                        <input type="text" id="search-shipped-child-id" class="form-control">
+                    </div>
+                     <div class="form-group">
+                        <label for="search-shipped-dam-id">母牛の個体識別番号(10桁 or 下5桁)</label>
+                        <input type="text" id="search-shipped-dam-id" class="form-control">
+                    </div>
+                    <button type="submit" class="btn btn-primary">検索</button>
+                </form>
+                <div id="shipped-search-results" class="mt-2"></div>
+            </div>
+        </div>
+
+        <!-- Page: Add Cow -->
+        <div id="page-add-cow" class="page">
+            <form id="add-cow-form" class="card">
+                <div class="card-header">新しい牛を登録</div>
+                <div class="form-group">
+                    <label for="cow-name">個体名</label>
+                    <input type="text" id="cow-name" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="cow-id">個体識別番号 (10桁)</label>
+                    <input type="text" id="cow-id" class="form-control" required pattern="\d{10}">
+                </div>
+                <div class="form-group">
+                    <label for="cow-birthdate">生年月日</label>
+                    <input type="date" id="cow-birthdate" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="cow-gender">性別</label>
+                    <select id="cow-gender" class="form-select" required>
+                        <option value="オス">オス</option>
+                        <option value="メス">メス</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="cow-sire">父の種雄牛</label>
+                    <input type="text" id="cow-sire" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="cow-dam-id">母牛の個体識別番号 (10桁)</label>
+                    <input type="text" id="cow-dam-id" class="form-control" pattern="\d{10}">
+                </div>
+                <div class="form-group">
+                    <label for="cow-mgs">母の父の種雄牛</label>
+                    <input type="text" id="cow-mgs" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="cow-birth-size">出生時サイズ (1-5)</label>
+                    <select id="cow-birth-size" class="form-select">
+                        <option value="3">3 (普通)</option>
+                        <option value="1">1 (とても小さい)</option>
+                        <option value="2">2 (小さい)</option>
+                        <option value="4">4 (大きい)</option>
+                        <option value="5">5 (とても大きい)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="cow-birth-memo">出生時メモ</label>
+                    <textarea id="cow-birth-memo" class="form-control"></textarea>
+                </div>
+                <div id="is-breeding-checkbox-group" class="form-group d-none">
+                    <div class="form-check">
+                        <input type="checkbox" id="cow-is-breeding" class="form-check-input">
+                        <label for="cow-is-breeding">育成牛として登録する</label>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">登録する</button>
+            </form>
+        </div>
+
+        <!-- Page: Bulk Health Management -->
+        <div id="page-bulk-health" class="page">
+            <div class="card">
+                <div class="card-header">一括健康管理 (子牛)</div>
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>名前</th>
+                                <th>症状</th>
+                                <th>体温</th>
+                                <th>メモ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bulk-health-table-body"></tbody>
+                    </table>
+                </div>
+                <button id="save-bulk-health" class="btn btn-success btn-block">一括保存</button>
+            </div>
+        </div>
+
+        <!-- Page: Bulk Vaccine Management -->
+        <div id="page-bulk-vaccine" class="page">
+             <div class="card">
+                <div class="card-header">一括ワクチン管理 (子牛・育成牛)</div>
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead id="bulk-vaccine-table-head"></thead>
+                        <tbody id="bulk-vaccine-table-body"></tbody>
+                    </table>
+                </div>
+                <button id="save-bulk-vaccine" class="btn btn-success btn-block">一括保存</button>
+            </div>
+        </div>
+
+        <!-- Page: Settings -->
+        <div id="page-settings" class="page">
+            <div class="card">
+                <div class="card-header">一般設定</div>
+                <form id="general-settings-form">
+                    <div class="form-group">
+                        <label for="setting-castration-age">去勢推奨日齢 (日)</label>
+                        <input type="number" id="setting-castration-age" class="form-control">
+                    </div>
+                    <button type="submit" class="btn btn-primary">設定を保存</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-header">ワクチン設定</div>
+                <div id="vaccine-types-list"></div>
+                <hr>
+                <form id="add-vaccine-type-form">
+                    <h5>新しいワクチンを追加</h5>
+                    <div class="form-group">
+                        <label for="vaccine-type-name">ワクチン名</label>
+                        <input type="text" id="vaccine-type-name" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="vaccine-start-age">推奨接種開始日齢</label>
+                        <input type="number" id="vaccine-start-age" class="form-control" required>
+                    </div>
+                     <div class="form-group">
+                        <label for="vaccine-end-age">推奨接種終了日齢</label>
+                        <input type="number" id="vaccine-end-age" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">ワクチンを追加</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-header">データ管理</div>
+                <div class="form-group">
+                    <button id="export-data-btn" class="btn btn-secondary btn-block">データをエクスポート (バックアップ)</button>
+                </div>
+                <div class="form-group">
+                    <label for="import-data-file">データをインポート (復元)</label>
+                    <input type="file" id="import-data-file" class="form-control" accept=".json">
+                    <p class="mt-2" style="color: var(--danger-color); font-weight: bold;">注意: インポートすると現在のデータはすべて上書きされます。</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <button class="nav-btn active" data-page="dashboard"><i class="fa-solid fa-house"></i>いい牛つくろう</button>
+        <button class="nav-btn" data-page="cow-list"><i class="fa-solid fa-list-ul"></i>牛一覧</button>
+        <button class="nav-btn" data-page="add-cow"><i class="fa-solid fa-plus"></i>牛登録</button>
+        <button class="nav-btn" data-page="bulk-health"><i class="fa-solid fa-notes-medical"></i>一括健康管理</button>
+        <button class="nav-btn" data-page="bulk-vaccine"><i class="fa-solid fa-syringe"></i>一括ワクチン</button>
+        <button class="nav-btn" data-page="settings"><i class="fa-solid fa-gear"></i>設定</button>
+    </nav>
+    
+    <!-- Modal for Cow Details -->
+    <div id="cow-details-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-cow-name" class="modal-title"></h2>
+                <button class="close-btn" id="modal-close-btn">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="tabs" id="modal-tabs">
+                    <button class="tab-item active" data-section="info">基本情報</button>
+                    <button class="tab-item" data-section="health">健康記録</button>
+                    <button class="tab-item" data-section="vaccine">ワクチン</button>
+                    <button class="tab-item" data-section="shipping">出荷</button>
+                </div>
+                <!-- Modal Section: Basic Info -->
+                <div id="modal-section-info" class="modal-section">
+                    <form id="modal-info-form"></form>
+                    <hr>
+                    <button id="delete-cow-btn" class="btn btn-danger btn-block">この牛のデータを完全に削除</button>
+                </div>
+
+                <!-- Modal Section: Health Records -->
+                <div id="modal-section-health" class="modal-section" style="display: none;">
+                    <form id="modal-add-health-form">
+                         <div class="form-group">
+                            <label>日付</label>
+                            <input type="date" name="health-date" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>症状</label>
+                            <input type="text" name="health-condition" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>処置</label>
+                            <input type="text" name="health-treatment" class="form-control" required>
+                        </div>
+                        <div class="form-check">
+                            <input type="checkbox" name="health-is-treating" class="form-check-input">
+                            <label>治療中</label>
+                        </div>
+                        <button type="submit" class="btn btn-primary mt-2">健康記録を追加</button>
+                    </form>
+                    <hr>
+                    <h5>健康記録履歴</h5>
+                    <div id="modal-health-history"></div>
+                </div>
+                
+                <!-- Modal Section: Vaccine Records -->
+                <div id="modal-section-vaccine" class="modal-section" style="display: none;">
+                    <form id="modal-add-vaccine-form">
+                        <div class="form-group">
+                            <label>ワクチン名</label>
+                            <select name="vaccine-name" class="form-select" required></select>
+                        </div>
+                         <div class="form-group">
+                            <label>接種日</label>
+                            <input type="date" name="vaccine-date" class="form-control" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">ワクチン記録を追加</button>
+                    </form>
+                    <hr>
+                    <h5>ワクチン接種履歴</h5>
+                    <div id="modal-vaccine-history"></div>
+                </div>
+
+                <!-- Modal Section: Shipping Info -->
+                <div id="modal-section-shipping" class="modal-section" style="display: none;">
+                    <form id="modal-shipping-form"></form>
+                </div>
+
+            </div>
+        </div>
+    </div>
+    
+    <!-- Toast Notification -->
+    <div id="toast"></div>
+
+    <script src="js/script.js"></script> <!-- JavaScriptファイルをjsディレクトリから読み込む -->
+</body>
+</html>
